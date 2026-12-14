@@ -1,6 +1,6 @@
 # Pause
 
-A breathing pause that opens instead of Instagram. You take one slow breath, say why you came, then close it, do something else, or allow a few timed minutes. When the minutes are up, Pause comes back with a "Time's up" screen.
+A breathing pause that opens instead of Instagram. You take one slow breath, say why you came, then close it, do something else, or allow a few timed minutes. When the minutes are up, the Clock timer rings, and the next time you open Instagram, Pause comes back.
 
 Live page: https://utkarshsahu9.github.io/pause-before-scrolling/
 
@@ -21,7 +21,6 @@ Pause's "Open Instagram" button runs this shortcut, passing in the number of min
 5. **Save File**: Formatted Date to the Shortcuts folder, subpath `pause-until.txt`, Ask Where to Save off, Overwrite on.
 6. **Start Timer** for *If Result* minutes.
 7. **Open App**: Instagram.
-8. **Calculate** *If Result* × 60 → **Wait** *Calculation Result* seconds → **Open URLs** `https://utkarshsahu9.github.io/pause-before-scrolling/#timeup`.
 
 ### 2. Pause Gate
 
@@ -68,5 +67,5 @@ The list is published with the page, so anyone with the link can see the video t
 ## Limits
 
 - Pause records what you choose on the page: walk-aways, opens, allowed minutes, reasons and the lines you write. Your actual time in Instagram is in Screen Time.
-- The time's-up step relies on the shortcut waiting in the background. iOS may stop a long wait, so the Clock timer still rings as a backup.
+- There is no "timer ended" trigger, and a shortcut left waiting in the background stops the Instagram automation from firing, so Allow Instagram ends as soon as Instagram opens. When time is up, the Clock timer rings; close Instagram, and Pause appears the next time you open it.
 - Clearing Safari's website data erases your history. Use "Copy backup" on the page now and then.
