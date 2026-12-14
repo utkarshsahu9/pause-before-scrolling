@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pause before scrolling</title>
-<meta name="description" content="A mindful gate to open instead of a social media app: a breathing circle, a question about why you are opening it, then three choices: walk away, do something else, or allow a few timed minutes. It tracks walk-aways, opens and minutes against a daily budget, with a daily intention, streak, seven-day chart and your own list of alternatives.">
+<meta name="description" content="A mindful gate to open instead of a social media app: a breathing circle, a question about why you are opening it, then three choices: walk away, do something else, or allow a few timed minutes. It tracks walk-aways, opens and minutes against a daily budget, with a daily intention, streak, seven-day chart, work and free-time modes, and a watch list of saved YouTube videos to choose instead of the feed.">
 <meta name="theme-color" content="#0f3d3e">
 <meta name="apple-mobile-web-app-title" content="Pause">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -46,7 +46,7 @@ input,select,textarea{font:16px Inter,sans-serif;padding:10px 12px;border-radius
 .chips button{background:#f6efe51a;color:#f6efe5;border:1px solid #f6efe540}
 .chips button:hover{background:#f6efe530}
 .choices{display:grid;gap:12px;margin-top:22px}
-.big{width:100%;justify-content:space-between;padding:16px 20px;font-size:17px}
+.big{width:100%;justify-content:space-between;padding:16px 20px;font-size:17px;text-align:left}
 .big span{font-weight:400;font-size:15px;opacity:.85}
 .prime{background:var(--coral);color:#2b120a}
 .ghost{background:#f6efe514;color:#f6efe5;border:1px solid #f6efe540}
@@ -106,13 +106,31 @@ textarea{width:100%;min-height:90px;margin-top:12px;background:#f6efe5;color:#18
 #restore textarea{width:100%;background:var(--sand);color:var(--ink);border:1px solid var(--line)}
 .foot{margin-top:36px;font-size:15px}
 .foot a{color:inherit}
+.topr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.modechip{min-height:40px;padding:6px 14px;border-radius:999px;background:#f6efe51a;color:#f6efe5;border:1px solid #f6efe540;font-size:14px}
+.modechip.work{background:#ffb39f;color:#2b120a;border-color:#ffb39f}
+.choices.work #b-watch{order:-2}.choices.work #b-alt{order:-1}
+.vids{display:grid;gap:10px;margin-top:16px}
+.vid{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;text-decoration:none;background:#f6efe514;border:1px solid #f6efe540;border-radius:14px;padding:8px;color:#f6efe5}
+.vid img,.vcard img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#0002;display:block}
+.vid b,.vcard b{font-weight:600;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vid small{display:block;font-size:13px;color:#cfe3df;margin-top:2px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:20px;margin-top:18px}
+.vcard{display:grid;gap:6px;align-content:start}
+.vcard a{color:inherit;text-decoration:none;display:grid;gap:8px}
+.vcard small{color:var(--mute);font-size:13px}
+.vcard .link{justify-self:start;padding:0;font-size:14px;color:var(--mute)}
+.vcard.seen{opacity:.55}
+#watch{border-top:1px solid var(--line)}
+.chk{display:flex!important;align-items:center;gap:8px;align-self:end;min-height:44px}
+.chk input{min-height:0;width:20px;height:20px}
 </style>
 </head>
 <body>
 
 <section id="gate" class="band">
  <div class="in">
-  <div class="top"><b>Pause</b><span id="today-line">Today</span></div>
+  <div class="top"><b>Pause</b><span class="topr"><span id="today-line">Today</span><button class="modechip" id="mode-btn">Free time</button></span></div>
   <p class="intent" id="intent-show" hidden></p>
   <div class="gate">
    <div class="orb" id="orb"><div class="ring"></div><div class="ring"></div><i></i><b id="orb-n">10<small id="orb-t">Breathe in</small></b></div>
@@ -131,8 +149,9 @@ textarea{width:100%;min-height:90px;margin-top:12px;background:#f6efe5;color:#18
     <div class="step" id="s-choose" hidden>
      <h1 id="choose-h">You don't need the feed for that.</h1>
      <p id="choose-p"></p>
-     <div class="choices">
+     <div class="choices" id="choices">
       <button class="big prime" id="b-away">I'm good, close it <span>counts as a win</span></button>
+      <button class="big ghost" id="b-watch" hidden>Watch something you saved <span>your watch list</span></button>
       <button class="big ghost" id="b-alt">Do something else instead <span>ideas</span></button>
      </div>
      <div style="margin-top:22px">
@@ -153,6 +172,13 @@ textarea{width:100%;min-height:90px;margin-top:12px;background:#f6efe5;color:#18
       </div>
       <div class="row"><button class="prime" id="b-alt-done">Done</button><button class="ghost" id="b-alt-back">Back</button></div>
      </div>
+    </div>
+
+    <div class="step" id="s-watch" hidden>
+     <h1>Watch one thing you chose.</h1>
+     <p id="watch-p">One video, then back to your day. Pick the one that fits the time you have.</p>
+     <div class="vids" id="watch-pick"></div>
+     <div class="row"><button class="ghost" id="b-watch-back">Back</button></div>
     </div>
 
     <div class="step" id="s-timeup" hidden>
@@ -207,6 +233,15 @@ textarea{width:100%;min-height:90px;margin-top:12px;background:#f6efe5;color:#18
  </div>
 </section>
 
+<section class="band" id="watch">
+ <div class="in">
+  <h2>Your watch list</h2>
+  <p class="muted" id="watch-meta"></p>
+  <div class="wall" id="watch-all"></div>
+  <div class="row"><button class="tbtn" id="b-show-watched" hidden>Show watched</button></div>
+ </div>
+</section>
+
 <section class="band" id="mine">
  <div class="in">
   <h2>Make it yours</h2>
@@ -222,7 +257,11 @@ textarea{width:100%;min-height:90px;margin-top:12px;background:#f6efe5;color:#18
     <div class="set">
      <label for="set-budget">Daily budget (min)<input id="set-budget" type="number" min="0" max="600" step="5" value="30"></label>
      <label for="set-pause">Breathing pause<select id="set-pause"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></label>
+     <label for="set-ws">Work starts<input id="set-ws" type="time" value="09:30"></label>
+     <label for="set-we">Work ends<input id="set-we" type="time" value="18:30"></label>
+     <label for="set-wd" class="chk"><input id="set-wd" type="checkbox" checked>Weekdays only</label>
     </div>
+    <p class="muted">During work hours Pause switches to Work mode on its own. Tap the mode at the top to switch by hand.</p>
     <h3 style="margin-top:28px">Your data</h3>
     <p class="muted" style="margin-top:0">Everything stays in Safari on this phone. Copy a backup now and then, and paste it back here if you ever clear Safari's data.</p>
     <div class="row"><button class="tbtn" id="b-backup">Copy backup</button><button class="tbtn" id="b-restore-open">Restore</button></div>
@@ -238,7 +277,7 @@ textarea{width:100%;min-height:90px;margin-top:12px;background:#f6efe5;color:#18
 {
 const APP_URL = 'https://utkarshsahu9.github.io/pause-before-scrolling/';
 const K = 'pause.v1';
-const WHY = [['reply','Reply to someone'],['post','Post something'],['lookup','Look something up'],['bored','Bored'],['avoid','Avoiding a task'],['auto','No reason, autopilot']];
+const WHY = [['stress','Stressed, need a break'],['reply','Reply to someone'],['post','Post something'],['lookup','Look something up'],['bored','Bored'],['avoid','Avoiding a task'],['auto','No reason, autopilot']];
 const ALTS = [
  ['text','Text one friend directly','Pick one person and send a real message. No feed needed.'],
  ['stretch','Two-minute stretch','Stand up, roll your shoulders, reach for the ceiling, fold forward. Breathe slowly.'],
@@ -257,6 +296,17 @@ const why2 = Object.fromEntries(WHY);
 
 let S = {settings:{budget:30,pause:10,mins:5}, days:{}, last:null};
 try { const j = JSON.parse(localStorage.getItem(K)); if (j && j.days) S = {...S, ...j, settings:{...S.settings, ...j.settings}}; } catch(e) {}
+let W = {items: [], updated: null};
+try { const j = JSON.parse(localStorage.getItem('pause.watch')); if (j && Array.isArray(j.items)) W = j; } catch(e) {}
+let modeHash = null, showSeen = false;
+function mode() {
+ if (modeHash) return modeHash;
+ const m = S.settings.mode || 'auto';
+ if (m !== 'auto') return m;
+ const n = new Date(), wd = n.getDay(), t = pad(n.getHours()) + ':' + pad(n.getMinutes());
+ if (S.settings.weekdays !== false && (wd === 0 || wd === 6)) return 'free';
+ return t >= (S.settings.workStart || '09:30') && t < (S.settings.workEnd || '18:30') ? 'work' : 'free';
+}
 const blank = k => ({date:k,away:0,alt:0,opened:0,stop:0,mins:0,why:{},notes:[]});
 const alts = () => [...(S.alts || ALTS.filter(a => a[0] !== 'write')), ALTS.find(a => a[0] === 'write')];
 const day = k => S.days[k] || (S.days[k] = blank(k));
@@ -297,9 +347,14 @@ $('why-chips').addEventListener('click', e => {
   lookup:'Could a search engine answer it? If not, 3 minutes is plenty.',
   bored:'Boredom passes in about ten minutes. Try something below first.',
   avoid:'The task will still be there afterwards. Do two minutes of it instead.',
-  auto:'Your thumb opened it, not you. Closing it now is the easiest win of the day.'
+  auto:'Your thumb opened it, not you. Closing it now is the easiest win of the day.',
+  stress:'A feed winds you up more. Watch one video you saved, or step away for five minutes.'
  }[why];
- S.settings.mins = purposeful ? 3 : S.settings.mins;
+ if (mode() === 'work' && !purposeful) {
+  $('choose-h').textContent = "Work's heavy right now. Take a real break.";
+  if (why !== 'stress') $('choose-p').textContent = "Instagram won't rest your mind. A video you chose, a short walk or a glass of water will.";
+ }
+ S.settings.mins = purposeful || mode() === 'work' ? 3 : S.settings.mins;
  renderChoose(); show('s-choose');
 });
 function renderChoose() {
@@ -357,7 +412,7 @@ $('b-alt-done').addEventListener('click', () => {
 $('b-open').addEventListener('click', () => {
  const m = S.settings.mins;
  rec('opened', m);
- finish(`Enjoy your ${m} minutes.`, `A timer will ring when they're up. Close the app when it does. If nothing opened, run "Allow Instagram" from the Shortcuts app (set it up below).`);
+ finish(`Enjoy your ${m} minutes.`, `A timer will ring when they're up. Close the app when it does. If nothing opened, run "Allow Instagram" from the Shortcuts app.`);
 });
 $('b-again').addEventListener('click', breathe);
 $('b-undo').addEventListener('click', () => {
@@ -419,7 +474,63 @@ function render() {
  $('intent-show').innerHTML = it ? 'Today you wanted to: <b>' + esc(it) + '</b>' : '';
  if (document.activeElement !== $('intent')) $('intent').value = it;
  renderAlts();
+ const m = mode(), manual = (S.settings.mode || 'auto') !== 'auto' || modeHash;
+ $('mode-btn').textContent = (m === 'work' ? 'Work mode' : 'Free time') + (manual ? '' : ', auto');
+ $('mode-btn').className = 'modechip' + (m === 'work' ? ' work' : '');
+ $('choices').className = 'choices' + (m === 'work' ? ' work' : '');
+ $('set-ws').value = S.settings.workStart || '09:30';
+ $('set-we').value = S.settings.workEnd || '18:30';
+ $('set-wd').checked = S.settings.weekdays !== false;
+ renderWatch();
 }
+
+/* watch list: watchlist.json is rebuilt every hour from your YouTube playlist */
+const okId = id => /^[\w-]{11}$/.test(id);
+const vlink = v => 'https://www.youtube.com/watch?v=' + v.id;
+const thumb = v => 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg';
+const seen = () => (S.watched = S.watched || {});
+const unseen = () => W.items.filter(v => okId(v.id) && !seen()[v.id]);
+function renderWatch() {
+ const all = W.items.filter(v => okId(v.id)), list = showSeen ? all : unseen();
+ $('b-watch').hidden = !unseen().length;
+ $('watch-meta').textContent = !all.length
+  ? 'Videos from your YouTube playlist show up here, ready for a break instead of the feed. Save videos to that playlist from the YouTube app and they appear within an hour.'
+  : `${unseen().length} to watch` + (W.updated ? `. Updated ${new Date(W.updated).toLocaleString(undefined, {weekday: 'short', hour: 'numeric', minute: '2-digit'})}.` : '');
+ $('watch-all').innerHTML = list.map(v => `<div class="vcard${seen()[v.id] ? ' seen' : ''}"><a href="${vlink(v)}" data-v="${v.id}"><img loading="lazy" src="${thumb(v)}" alt=""><b>${esc(v.title)}</b></a><small>${esc(v.channel)}</small><button class="link" data-t="${v.id}">${seen()[v.id] ? 'Watched. Undo' : 'Mark as watched'}</button></div>`).join('');
+ $('b-show-watched').hidden = !all.length || all.length === unseen().length;
+ $('b-show-watched').textContent = showSeen ? 'Hide watched' : 'Show watched';
+ $('watch-pick').innerHTML = unseen().slice(0, 4).map(v => `<a class="vid" href="${vlink(v)}" data-v="${v.id}"><img src="${thumb(v)}" alt=""><span><b>${esc(v.title)}</b><small>${esc(v.channel)}</small></span></a>`).join('');
+}
+$('b-watch').addEventListener('click', () => show('s-watch'));
+$('b-watch-back').addEventListener('click', () => show('s-choose'));
+$('watch-pick').addEventListener('click', e => {
+ const a = e.target.closest('a[data-v]'); if (!a) return;
+ seen()[a.dataset.v] = Date.now();
+ rec('alt');
+ finish('Enjoy it.', mode() === 'work' ? 'One video, then back to work with a clearer head.' : 'You picked something you chose, not whatever the feed serves.');
+});
+$('watch-all').addEventListener('click', e => {
+ const t = e.target.closest('button[data-t]'), a = e.target.closest('a[data-v]');
+ if (t) { if (seen()[t.dataset.t]) delete seen()[t.dataset.t]; else seen()[t.dataset.t] = Date.now(); }
+ else if (a) seen()[a.dataset.v] = Date.now();
+ else return;
+ save(); render();
+});
+$('b-show-watched').addEventListener('click', () => { showSeen = !showSeen; renderWatch(); });
+fetch('watchlist.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j => {
+ if (!j || !Array.isArray(j.items)) return;
+ W = {updated: String(j.updated || ''), items: j.items.slice(0, 200).map(v => ({id: String(v.id), title: String(v.title || ''), channel: String(v.channel || '')}))};
+ try { localStorage.setItem('pause.watch', JSON.stringify(W)); } catch(e) {}
+ renderWatch();
+}).catch(() => {});
+$('mode-btn').addEventListener('click', () => {
+ modeHash = null;
+ S.settings.mode = {auto: 'work', work: 'free', free: 'auto'}[S.settings.mode || 'auto'];
+ save(); render();
+});
+for (const [id, key] of [['set-ws', 'workStart'], ['set-we', 'workEnd']])
+ $(id).addEventListener('change', e => { S.settings[key] = e.target.value; save(); render(); });
+$('set-wd').addEventListener('change', e => { S.settings.weekdays = e.target.checked; save(); render(); });
 $('set-budget').addEventListener('change', e => { S.settings.budget = Math.max(0, Math.round(+e.target.value || 0)); save(['settings']); render(); });
 $('set-pause').addEventListener('change', e => { S.settings.pause = +e.target.value; save(['settings']); });
 
@@ -471,13 +582,19 @@ $('b-more').addEventListener('click', () => {
  rec('opened', 2);
  finish('Two more minutes.', "That's the last call. Close it when the timer rings.");
 });
+/* #timeup comes from Allow Instagram; #work or #free can come from a Focus shortcut */
 function route() {
- if (location.hash === '#timeup') { history.replaceState(null, '', location.pathname); timeup(); }
+ const h = location.hash.slice(1); if (!h) return;
+ history.replaceState(null, '', location.pathname);
+ if (h === 'work' || h === 'free') { modeHash = h; render(); }
+ if (h === 'timeup') timeup();
 }
 addEventListener('hashchange', route);
 
 render();
-if (location.hash === '#timeup') route(); else breathe();
+const h0 = location.hash;
+route();
+if (h0 !== '#timeup') breathe();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

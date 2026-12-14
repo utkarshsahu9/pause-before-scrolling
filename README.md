@@ -44,6 +44,27 @@ During the allowed time Instagram opens as normal. Outside it, Pause opens.
 - Set Settings → Screen Time → App Limits → Instagram to your daily budget. This is the hard stop.
 - Turn off Instagram notifications.
 
+## Modes
+
+Pause switches to **Work mode** during your work hours, which you set on the page. In Work mode it leads with a real break, such as your watch list or a short walk, instead of Instagram, and it suggests 3 minutes if you still open the app. Tap the mode at the top of the page to switch by hand.
+
+A Focus shortcut can also open the page with `#work` or `#free` at the end of the link to set the mode for that visit.
+
+## Watch list
+
+Pause shows videos from your own YouTube playlists, so a break can be one video you chose rather than the feed.
+
+1. In YouTube, create a playlist and set it to **Unlisted** or **Public**. Watch Later is private, so it can't be used.
+2. Add its ID (the part after `list=` in the playlist link) to `watchlist.config.json`:
+
+   ```json
+   { "playlists": [{ "id": "PLxxxxxxxx", "label": "Breaks" }] }
+   ```
+
+3. Save videos to that playlist from the YouTube app. Every hour, a GitHub Action reads the playlist's public feed and republishes the page with the list. The feed includes the playlist's first 15 videos.
+
+The list is published with the page, so anyone with the link can see the video titles.
+
 ## Limits
 
 - Pause records what you choose on the page: walk-aways, opens, allowed minutes, reasons and the lines you write. Your actual time in Instagram is in Screen Time.
