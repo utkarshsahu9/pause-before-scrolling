@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pause before scrolling</title>
-<meta name="description" content="A mindful gate to open instead of a social media app: a breathing circle, a question about why you are opening it, then three choices: walk away, do something else, or allow a few timed minutes. It counts walk-aways, opens and minutes against a daily budget, shows a seven-day chart, and gives iPhone Shortcuts automation steps. Similar to screen-time limiters and intentional-friction apps.">
+<meta name="description" content="A mindful gate to open instead of a social media app: a breathing circle, a question about why you are opening it, then three choices: walk away, do something else, or allow a few timed minutes. It tracks walk-aways, opens and minutes against a daily budget, with a daily intention, streak, seven-day chart and your own list of alternatives.">
 <meta name="theme-color" content="#0f3d3e">
 <meta name="apple-mobile-web-app-title" content="Pause">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -89,15 +89,23 @@ textarea{width:100%;min-height:90px;margin-top:12px;background:#f6efe5;color:#18
 .muted{color:var(--mute)}
 .tbtn{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 
-#setup{background:var(--card);border-top:1px solid var(--line)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(20px,4vw,40px)}
-.steps ol{padding-left:22px;margin:8px 0}
-.steps li{margin:8px 0}
-code{font-size:14px;background:var(--sand);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
-.url{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 26px}
-.url code{flex:1 1 260px;padding:12px}
 .set{display:flex;flex-wrap:wrap;gap:20px;margin-top:10px}
 .set label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.intent{margin:-8px 0 18px;font-size:16px;color:#cfe3df}
+.intent b{color:#ffb39f;font-weight:600}
+.day{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);margin-top:clamp(24px,4vw,40px);align-items:start}
+@media(max-width:760px){.day{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.day>div:first-child{grid-column:1/-1}}
+.day strong{display:block;font:700 clamp(36px,6vw,52px)/1 Outfit,sans-serif}
+.day label{color:var(--mute);font-size:15px}
+.day input{flex:1 1 200px}
+#mine{background:var(--card);border-top:1px solid var(--line)}
+.mylist{list-style:none;padding:0;margin:10px 0}
+.mylist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mylist button{min-height:44px;min-width:44px;padding:0 12px;background:none;color:var(--mute);font-size:15px}
+#alt-form input,#restore textarea{flex:1 1 220px}
+#restore textarea{width:100%;background:var(--sand);color:var(--ink);border:1px solid var(--line)}
+.foot{margin-top:36px;font-size:15px}
+.foot a{color:inherit}
 </style>
 </head>
 <body>
@@ -105,6 +113,7 @@ code{font-size:14px;background:var(--sand);padding:2px 6px;border-radius:6px;ove
 <section id="gate" class="band">
  <div class="in">
   <div class="top"><b>Pause</b><span id="today-line">Today</span></div>
+  <p class="intent" id="intent-show" hidden></p>
   <div class="gate">
    <div class="orb" id="orb"><div class="ring"></div><div class="ring"></div><i></i><b id="orb-n">10<small id="orb-t">Breathe in</small></b></div>
    <div>
@@ -146,6 +155,15 @@ code{font-size:14px;background:var(--sand);padding:2px 6px;border-radius:6px;ove
      </div>
     </div>
 
+    <div class="step" id="s-timeup" hidden>
+     <h1>Time's up.</h1>
+     <p id="timeup-p">Your minutes are over. Close Instagram and get back to your day.</p>
+     <div class="choices">
+      <button class="big prime" id="b-stop">I'm done, closing it <span>stopped on time</span></button>
+      <a class="btn big ghost" id="b-more" href="#">Two more minutes <span>last call</span></a>
+     </div>
+    </div>
+
     <div class="step" id="s-done" hidden>
      <h1 id="done-h">Nice. That's a win.</h1>
      <p id="done-p"></p>
@@ -164,6 +182,15 @@ code{font-size:14px;background:var(--sand);padding:2px 6px;border-radius:6px;ove
    <div><strong id="n-open">0</strong><label>times you opened it</label></div>
    <div><strong id="n-min">0</strong><label id="l-min">of 30 minutes allowed</label><div class="meter"><i id="m-min" style="width:0"></i></div></div>
   </div>
+  <div class="day">
+   <div>
+    <h3>Today's intention</h3>
+    <p class="muted" style="margin-top:0">One thing you'd rather spend your time on today. Pause shows it every time you reach for Instagram.</p>
+    <form class="row" id="intent-form"><input id="intent" maxlength="120" placeholder="Finish chapter 3, go for a run"><button class="tbtn">Save</button></form>
+   </div>
+   <div><strong id="n-streak">0</strong><label>days in a row within your budget</label></div>
+   <div><strong id="n-stop">0</strong><label>times today you stopped when time was up</label></div>
+  </div>
   <div class="cols">
    <div>
     <h3>Last seven days</h3>
@@ -180,43 +207,30 @@ code{font-size:14px;background:var(--sand);padding:2px 6px;border-radius:6px;ove
  </div>
 </section>
 
-<section class="band" id="setup">
+<section class="band" id="mine">
  <div class="in">
-  <h2>Make it open every time you tap Instagram</h2>
-  <p class="muted">Set this up once in the iPhone Shortcuts app (about 3 minutes). After that, tapping Instagram sends you here first. Allowing time from this page lets Instagram through until the timer ends.</p>
-  <div class="url"><code id="app-url">https://utkarshsahu9.github.io/pause-before-scrolling/</code><button class="tbtn" id="b-copy">Copy link</button></div>
-  <div class="steps">
+  <h2>Make it yours</h2>
+  <div class="cols">
    <div>
-    <h3>1. Import two shortcuts</h3>
-    <p class="muted">Open each file on your iPhone and tap Add Shortcut. Keep their names as they are.</p>
-    <ol>
-     <li><b>Allow Instagram</b>: saves an "allowed until" time to <code>pause-until.txt</code> in the Shortcuts folder, starts a Clock timer and opens Instagram. Pause's Open button runs it with your chosen minutes.</li>
-     <li><b>Pause Gate</b>: reads that file. Inside the allowed time it does nothing. Otherwise it opens this page.</li>
-    </ol>
-    <p class="muted">Run Allow Instagram once with 1 minute to give it file access.</p>
+    <h3>Things to do instead</h3>
+    <p class="muted" style="margin-top:0">These appear when you choose "Do something else". Add what actually works for you.</p>
+    <ul class="mylist" id="alt-list"></ul>
+    <form class="row" id="alt-form"><input id="alt-new" maxlength="60" placeholder="Add your own, like play guitar for 5 minutes"><button class="tbtn">Add</button></form>
    </div>
    <div>
-    <h3>2. Automation "When Instagram opens"</h3>
-    <p class="muted">Shortcuts → Automation → + → App → Instagram, Is Opened, Run Immediately, Notify When Run off → New Blank Automation.</p>
-    <ol>
-     <li>Add one action: <b>Run Shortcut</b> → <b>Pause Gate</b>.</li>
-    </ol>
-    <p class="muted">Test it after the 1-minute timer ends: opening Instagram should bring you here.</p>
-   </div>
-   <div>
-    <h3>3. Make the habit harder</h3>
-    <ol>
-     <li>Move Instagram off your home screen into the App Library. Put Pause there instead: open the link in Safari → Share → Add to Home Screen, and turn <b>Open as Web App</b> off so it shares its history with the automation, which opens in Safari.</li>
-     <li>Settings → Screen Time → App Limits → add Instagram with your daily budget as a backstop.</li>
-     <li>Turn off Instagram notifications. Most of the pull starts there.</li>
-    </ol>
-    <h3 style="margin-top:24px">Your settings</h3>
+    <h3>Settings</h3>
     <div class="set">
      <label for="set-budget">Daily budget (min)<input id="set-budget" type="number" min="0" max="600" step="5" value="30"></label>
      <label for="set-pause">Breathing pause<select id="set-pause"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></label>
     </div>
+    <h3 style="margin-top:28px">Your data</h3>
+    <p class="muted" style="margin-top:0">Everything stays in Safari on this phone. Copy a backup now and then, and paste it back here if you ever clear Safari's data.</p>
+    <div class="row"><button class="tbtn" id="b-backup">Copy backup</button><button class="tbtn" id="b-restore-open">Restore</button></div>
+    <div id="restore" hidden><textarea id="restore-text" placeholder="Paste a backup here"></textarea><div class="row"><button class="tbtn" id="b-restore">Restore from backup</button></div></div>
+    <p class="muted" id="data-msg" aria-live="polite"></p>
    </div>
   </div>
+  <p class="muted foot">Pause counts what you choose here. Your real time in Instagram is in Settings → Screen Time. <a href="https://github.com/utkarshsahu9/pause-before-scrolling#set-up-on-iphone">Setup guide</a></p>
  </div>
 </section>
 
@@ -243,7 +257,8 @@ const why2 = Object.fromEntries(WHY);
 
 let S = {settings:{budget:30,pause:10,mins:5}, days:{}, last:null};
 try { const j = JSON.parse(localStorage.getItem(K)); if (j && j.days) S = {...S, ...j, settings:{...S.settings, ...j.settings}}; } catch(e) {}
-const blank = k => ({date:k,away:0,alt:0,opened:0,mins:0,why:{},notes:[]});
+const blank = k => ({date:k,away:0,alt:0,opened:0,stop:0,mins:0,why:{},notes:[]});
+const alts = () => [...(S.alts || ALTS.filter(a => a[0] !== 'write')), ALTS.find(a => a[0] === 'write')];
 const day = k => S.days[k] || (S.days[k] = blank(k));
 
 function save() {
@@ -316,10 +331,13 @@ $('b-away').addEventListener('click', () => {
  finish("Nice. That's a win.", `You've chosen not to scroll ${d.away + d.alt} time${d.away + d.alt === 1 ? '' : 's'} today. Put the phone face down for a minute.`);
 });
 $('b-alt').addEventListener('click', () => { $('alt-detail').hidden = true; $('alts').hidden = false; show('s-alt'); });
-$('alts').innerHTML = ALTS.map(([k,t,s]) => `<button data-a="${k}">${t}<span>${k === 'write' ? 'Kept on this page' : s.split('.')[0]}</span></button>`).join('');
+function renderAlts() {
+ $('alts').innerHTML = alts().map(([k,t,s]) => `<button data-a="${esc(k)}">${esc(t)}<span>${k === 'write' ? 'Kept on this page' : esc(s.split('.')[0])}</span></button>`).join('');
+ $('alt-list').innerHTML = alts().filter(a => a[0] !== 'write').map(([k,t]) => `<li><span>${esc(t)}</span><button data-k="${esc(k)}" aria-label="Remove ${esc(t)}">Remove</button></li>`).join('');
+}
 $('alts').addEventListener('click', e => {
  const b = e.target.closest('button'); if (!b) return;
- alt = ALTS.find(a => a[0] === b.dataset.a);
+ alt = alts().find(a => a[0] === b.dataset.a);
  $('alt-text').textContent = alt[2];
  $('journal').hidden = alt[0] !== 'write';
  $('alts').hidden = true; $('alt-detail').hidden = false;
@@ -384,19 +402,82 @@ function render() {
 
  $('set-budget').value = b;
  $('set-pause').value = String(S.settings.pause);
+
+ d.stop = d.stop || 0;
+ $('n-stop').textContent = d.stop;
+ const keys = Object.keys(S.days).filter(x => { const v = S.days[x]; return v.away || v.alt || v.opened || v.stop; }).sort();
+ let streak = 0;
+ if (keys.length) for (let i = 0; ; i++) {
+  const x = dk(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i));
+  if (x < keys[0]) break;
+  if (b && (S.days[x] || blank(x)).mins > b) break;
+  streak++;
+ }
+ $('n-streak').textContent = streak;
+ const it = S.intent && S.intent.date === k ? S.intent.text : '';
+ $('intent-show').hidden = !it;
+ $('intent-show').innerHTML = it ? 'Today you wanted to: <b>' + esc(it) + '</b>' : '';
+ if (document.activeElement !== $('intent')) $('intent').value = it;
+ renderAlts();
 }
 $('set-budget').addEventListener('change', e => { S.settings.budget = Math.max(0, Math.round(+e.target.value || 0)); save(['settings']); render(); });
 $('set-pause').addEventListener('change', e => { S.settings.pause = +e.target.value; save(['settings']); });
 
-if (APP_URL) $('app-url').textContent = APP_URL;
-$('b-copy').addEventListener('click', async () => {
- try { await navigator.clipboard.writeText(APP_URL); $('b-copy').textContent = 'Copied'; }
- catch(e) { const r = document.createRange(); r.selectNodeContents($('app-url')); getSelection().removeAllRanges(); getSelection().addRange(r); $('b-copy').textContent = 'Selected, copy it'; }
- setTimeout(() => $('b-copy').textContent = 'Copy link', 2000);
+$('intent-form').addEventListener('submit', e => {
+ e.preventDefault();
+ S.intent = {date: dk(new Date()), text: $('intent').value.trim().slice(0, 120)};
+ save(); $('intent').blur(); render();
+});
+$('alt-form').addEventListener('submit', e => {
+ e.preventDefault();
+ const t = $('alt-new').value.trim().slice(0, 60); if (!t) return;
+ S.alts = [...alts().filter(a => a[0] !== 'write'), ['c' + Date.now(), t, t + '. Start now, phone down.']];
+ $('alt-new').value = ''; save(); render();
+});
+$('alt-list').addEventListener('click', e => {
+ const b = e.target.closest('button'); if (!b) return;
+ S.alts = alts().filter(a => a[0] !== 'write' && a[0] !== b.dataset.k);
+ save(); render();
+});
+const msg = t => { $('data-msg').textContent = t; setTimeout(() => $('data-msg').textContent = '', 4000); };
+$('b-backup').addEventListener('click', async () => {
+ const j = JSON.stringify(S);
+ try { await navigator.clipboard.writeText(j); msg('Backup copied. Paste it into Notes to keep it safe.'); }
+ catch(e) { $('restore').hidden = false; $('restore-text').value = j; $('restore-text').select(); msg('Copy the selected text above.'); }
+});
+$('b-restore-open').addEventListener('click', () => { $('restore').hidden = !$('restore').hidden; });
+$('b-restore').addEventListener('click', () => {
+ try {
+  const j = JSON.parse($('restore-text').value);
+  if (!j || typeof j.days !== 'object') throw 0;
+  S = {...S, ...j, settings: {...S.settings, ...j.settings}};
+  save(); render(); $('restore').hidden = true; $('restore-text').value = ''; msg('Restored.');
+ } catch(e) { msg("That doesn't look like a Pause backup."); }
 });
 
+/* time's up: Allow Instagram opens this page with #timeup when your minutes end */
+function timeup() {
+ clearInterval(timer); why = null; done = false;
+ const d = day(dk(new Date())), b = +S.settings.budget;
+ $('timeup-p').textContent = b ? `You've had ${d.mins} of your ${b} minutes today. Close Instagram and get back to your day.` : 'Close Instagram and get back to your day.';
+ $('b-more').href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Allow Instagram') + '&input=text&text=2';
+ orbStat(); orb.classList.remove('go'); show('s-timeup');
+}
+$('b-stop').addEventListener('click', () => {
+ rec('stop');
+ finish('Well stopped.', 'Stopping when the time is up is the hardest part. Put the phone down for a minute.');
+});
+$('b-more').addEventListener('click', () => {
+ rec('opened', 2);
+ finish('Two more minutes.', "That's the last call. Close it when the timer rings.");
+});
+function route() {
+ if (location.hash === '#timeup') { history.replaceState(null, '', location.pathname); timeup(); }
+}
+addEventListener('hashchange', route);
+
 render();
-breathe();
+if (location.hash === '#timeup') route(); else breathe();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
