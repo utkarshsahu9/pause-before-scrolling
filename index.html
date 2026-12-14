@@ -190,7 +190,8 @@ code{font-size:14px;background:var(--sand);padding:2px 6px;border-radius:6px;ove
     <h3>1. Shortcut "Allow Instagram"</h3>
     <p class="muted">Shortcuts → My Shortcuts → +. Name it exactly <code>Allow Instagram</code>.</p>
     <ol>
-     <li><b>If</b> Shortcut Input <i>has any value</i> → <b>Set Variable</b> <code>Minutes</code> to Shortcut Input. <b>Otherwise</b> → <b>Ask for Input</b> (Number, "How many minutes?") → <b>Set Variable</b> <code>Minutes</code>.</li>
+     <li><b>Get Numbers from</b> Shortcut Input.</li>
+     <li><b>If</b> Numbers <i>has any value</i> → <b>Set Variable</b> <code>Minutes</code> to Numbers. <b>Otherwise</b> → <b>Ask for Input</b> (Number, "How many minutes?") → <b>Set Variable</b> <code>Minutes</code> to Provided Input.</li>
      <li><b>Adjust Date</b>: Add <code>Minutes</code> minutes to Current Date.</li>
      <li><b>Format Date</b>: Adjusted Date, format ISO 8601, include time on.</li>
      <li><b>Save File</b>: Formatted Date. Ask Where to Save off, folder Shortcuts, subpath <code>pause-until.txt</code>, Overwrite on.</li>
@@ -200,7 +201,7 @@ code{font-size:14px;background:var(--sand);padding:2px 6px;border-radius:6px;ove
    </div>
    <div>
     <h3>2. Automation "When Instagram opens"</h3>
-    <p class="muted">Shortcuts → Automation → + → App → Instagram, Is Opened, Run Immediately.</p>
+    <p class="muted">Shortcuts → Automation → + → App → Instagram, Is Opened, Run Immediately, Notify When Run off.</p>
     <ol>
      <li><b>Get File from Folder</b>: Shortcuts, path <code>pause-until.txt</code>, Error If Not Found off.</li>
      <li><b>Get Dates from</b> File.</li>
