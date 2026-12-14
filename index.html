@@ -183,31 +183,25 @@ code{font-size:14px;background:var(--sand);padding:2px 6px;border-radius:6px;ove
 <section class="band" id="setup">
  <div class="in">
   <h2>Make it open every time you tap Instagram</h2>
-  <p class="muted">Set this up once in the iPhone Shortcuts app (about 5 minutes). After that, tapping Instagram sends you here first. Allowing time from this page lets Instagram through until the timer ends.</p>
+  <p class="muted">Set this up once in the iPhone Shortcuts app (about 3 minutes). After that, tapping Instagram sends you here first. Allowing time from this page lets Instagram through until the timer ends.</p>
   <div class="url"><code id="app-url">https://utkarshsahu9.github.io/pause-before-scrolling/</code><button class="tbtn" id="b-copy">Copy link</button></div>
   <div class="steps">
    <div>
-    <h3>1. Shortcut "Allow Instagram"</h3>
-    <p class="muted">Shortcuts → My Shortcuts → +. Name it exactly <code>Allow Instagram</code>.</p>
+    <h3>1. Import two shortcuts</h3>
+    <p class="muted">Open each file on your iPhone and tap Add Shortcut. Keep their names as they are.</p>
     <ol>
-     <li><b>Get Numbers from</b> Shortcut Input.</li>
-     <li><b>If</b> Numbers <i>has any value</i> → <b>Set Variable</b> <code>Minutes</code> to Numbers. <b>Otherwise</b> → <b>Ask for Input</b> (Number, "How many minutes?") → <b>Set Variable</b> <code>Minutes</code> to Provided Input.</li>
-     <li><b>Adjust Date</b>: Add <code>Minutes</code> minutes to Current Date.</li>
-     <li><b>Format Date</b>: Adjusted Date, format ISO 8601, include time on.</li>
-     <li><b>Save File</b>: Formatted Date. Ask Where to Save off, folder Shortcuts, subpath <code>pause-until.txt</code>, Overwrite on.</li>
-     <li><b>Start Timer</b> for <code>Minutes</code> minutes.</li>
-     <li><b>Open App</b>: Instagram.</li>
+     <li><b>Allow Instagram</b>: saves an "allowed until" time to <code>pause-until.txt</code> in the Shortcuts folder, starts a Clock timer and opens Instagram. Pause's Open button runs it with your chosen minutes.</li>
+     <li><b>Pause Gate</b>: reads that file. Inside the allowed time it does nothing. Otherwise it opens this page.</li>
     </ol>
+    <p class="muted">Run Allow Instagram once with 1 minute to give it file access.</p>
    </div>
    <div>
     <h3>2. Automation "When Instagram opens"</h3>
-    <p class="muted">Shortcuts → Automation → + → App → Instagram, Is Opened, Run Immediately, Notify When Run off.</p>
+    <p class="muted">Shortcuts → Automation → + → App → Instagram, Is Opened, Run Immediately, Notify When Run off → New Blank Automation.</p>
     <ol>
-     <li><b>Get File from Folder</b>: Shortcuts, path <code>pause-until.txt</code>, Error If Not Found off.</li>
-     <li><b>Get Dates from</b> File.</li>
-     <li><b>If</b> Dates <i>is after</i> Current Date → leave empty. <b>Otherwise</b> → <b>Open URLs</b>: paste the link above.</li>
+     <li>Add one action: <b>Run Shortcut</b> → <b>Pause Gate</b>.</li>
     </ol>
-    <p class="muted">Inside the allowed window Instagram opens normally. Outside it, you land here.</p>
+    <p class="muted">Test it after the 1-minute timer ends: opening Instagram should bring you here.</p>
    </div>
    <div>
     <h3>3. Make the habit harder</h3>
